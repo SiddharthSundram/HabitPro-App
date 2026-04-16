@@ -1,0 +1,409 @@
+# Global defaults for a premium feel
+<Button>:
+    background_normal: ''
+    background_color: (0.12, 0.12, 0.14, 1)
+    font_size: '16sp'
+    bold: True
+    color: (1, 1, 1, 1)
+
+<TextInput>:
+    background_normal: ''
+    background_color: (0.15, 0.15, 0.17, 1)
+    foreground_color: (1, 1, 1, 1)
+    cursor_color: (0, 0.9, 1, 1) # Neon Cyan cursor
+    font_size: '16sp'
+    padding: [15, 12]
+
+<HabitManager>:
+    LoginScreen:
+        name: 'login'
+    SignupScreen:
+        name: 'signup'
+    DashboardScreen:
+        name: 'dashboard'
+    AddHabitScreen:
+        name: 'add_habit'
+    StatsScreen:
+        name: 'stats'
+    ProfileScreen:
+        name: 'profile'
+
+<LoginScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: [40, 60]
+        spacing: 25
+        canvas.before:
+            Color:
+                rgba: (0.05, 0.05, 0.06, 1)
+            Rectangle:
+                pos: self.pos
+                size: self.size
+        
+        Label:
+            text: "Habit[color=00E5FF]Pro[/color]"
+            markup: True
+            font_size: '50sp'
+            bold: True
+            size_hint_y: 0.4
+
+        BoxLayout:
+            orientation: 'vertical'
+            spacing: 15
+            size_hint_y: None
+            height: '140dp'
+            TextInput:
+                id: user_input
+                hint_text: "Username"
+                multiline: False
+            TextInput:
+                id: pass_input
+                hint_text: "Password"
+                password: True
+                multiline: False
+
+        Button:
+            text: "LOGIN"
+            size_hint_y: None
+            height: '55dp'
+            background_color: (0, 0.9, 1, 1)
+            on_release: root.do_login(user_input.text, pass_input.text)
+
+        Button:
+            text: "CREATE ACCOUNT"
+            size_hint_y: None
+            height: '55dp'
+            background_color: (0.12, 0.12, 0.14, 1)
+            on_release: root.manager.current = 'signup'
+
+<SignupScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: [40, 30]
+        spacing: 15
+        canvas.before:
+            Color:
+                rgba: (0.05, 0.05, 0.06, 1)
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        Label:
+            text: "Create [color=00E5FF]Account[/color]"
+            markup: True
+            font_size: '35sp'
+            bold: True
+            size_hint_y: 0.2
+
+        TextInput:
+            id: full_name
+            hint_text: "Full Name"
+            multiline: False
+        TextInput:
+            id: email_input
+            hint_text: "Email Address"
+            input_type: 'mail'
+            multiline: False
+        TextInput:
+            id: user_input
+            hint_text: "Username"
+            multiline: False
+        TextInput:
+            id: pass_input
+            hint_text: "Password"
+            password: True
+            multiline: False
+
+        Button:
+            text: "REGISTER"
+            size_hint_y: None
+            height: '55dp'
+            background_color: (0, 0.9, 1, 1)
+            on_release: root.do_signup(full_name.text, email_input.text, user_input.text, pass_input.text)
+
+        Button:
+            text: "BACK"
+            size_hint_y: None
+            height: '50dp'
+            background_color: (0.12, 0.12, 0.14, 1)
+            on_release: root.manager.current = 'login'
+
+<DashboardScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        canvas.before:
+            Color:
+                rgba: (0.03, 0.03, 0.04, 1)
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        BoxLayout:
+            size_hint_y: None
+            height: '80dp'
+            padding: [20, 10]
+            canvas.before:
+                Color:
+                    rgba: (0.08, 0.08, 0.1, 1)
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: "Habit[color=00E5FF]Pro[/color]"
+                markup: True
+                font_size: '26sp'
+                bold: True
+                halign: 'left'
+                text_size: self.size
+            
+            Button:
+                text: "PROFILE"
+                size_hint: (None, None)
+                size: ('90dp', '40dp')
+                pos_hint: {'center_y': 0.5}
+                background_color: (0, 0.9, 1, 0.2) 
+                on_release: root.manager.current = 'profile'
+
+        BoxLayout:
+            size_hint_y: None
+            height: '70dp'
+            padding: [15, 10]
+            TextInput:
+                id: search_input
+                hint_text: "Search habits..."
+                on_text: root.refresh_habits(self.text)
+
+        ScrollView:
+            do_scroll_x: False
+            BoxLayout:
+                id: habit_container
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: [15, 10]
+                spacing: 15
+
+        BoxLayout:
+            size_hint_y: None
+            height: '90dp'
+            padding: [20, 15]
+            spacing: 15
+            canvas.before:
+                Color:
+                    rgba: (0.08, 0.08, 0.1, 1)
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Button:
+                text: "+ NEW"
+                background_color: (0, 0.9, 1, 1)
+                on_release: root.manager.current = 'add_habit'
+            Button:
+                text: "STATS"
+                background_color: (0.15, 0.15, 0.18, 1)
+                on_release: root.manager.current = 'stats'
+
+<ProfileScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: [30, 40]
+        spacing: 15
+        canvas.before:
+            Color:
+                rgba: (0.05, 0.05, 0.06, 1)
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        Label:
+            text: "My [color=00E5FF]Profile[/color]"
+            markup: True
+            font_size: '32sp'
+            bold: True
+            size_hint_y: 0.15
+
+        BoxLayout:
+            orientation: 'vertical'
+            spacing: 12
+            
+            TextInput:
+                id: p_name
+                hint_text: "Full Name"
+                readonly: not root.is_editing
+            TextInput:
+                id: p_email
+                hint_text: "Email Address"
+                readonly: not root.is_editing
+            TextInput:
+                id: p_user
+                hint_text: "Username"
+                readonly: not root.is_editing
+
+        BoxLayout:
+            size_hint_y: None
+            height: '60dp'
+            spacing: 10
+            Button:
+                text: "EDIT" if not root.is_editing else "SAVE"
+                background_color: (0, 0.9, 0.4, 1) if root.is_editing else (0.12, 0.12, 0.14, 1)
+                on_release: root.toggle_edit()
+            
+            Button:
+                text: "LOGOUT"
+                background_color: (1, 0.3, 0.3, 0.3)
+                on_release: root.do_logout()
+
+        Button:
+            text: "BACK TO HOME"
+            size_hint_y: None
+            height: '50dp'
+            background_color: (0.12, 0.12, 0.14, 1)
+            on_release: root.manager.current = 'dashboard'
+
+<AddHabitScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: [30, 40]
+        spacing: 20
+        canvas.before:
+            Color: 
+                rgba: (0.05, 0.05, 0.06, 1)
+            Rectangle: 
+                pos: self.pos
+                size: self.size
+        
+        Label:
+            text: "Create Habit"
+            font_size: '30sp'
+            bold: True
+            size_hint_y: 0.2
+        
+        TextInput:
+            id: habit_input
+            hint_text: "Habit Name (e.g. Morning Yoga)"
+            size_hint_y: None
+            height: '55dp'
+
+        Label:
+            text: "Select Category"
+            color: (0.6, 0.6, 0.6, 1)
+            size_hint_y: None
+            height: '30dp'
+
+        BoxLayout:
+            size_hint_y: None
+            height: '50dp'
+            spacing: 10
+            Button:
+                text: "Health"
+                background_color: (0.15, 0.3, 0.2, 1) if root.selected_category == "Health" else (0.12, 0.12, 0.14, 1)
+                on_release: root.select_category("Health")
+            Button:
+                text: "Work"
+                background_color: (0.15, 0.3, 0.2, 1) if root.selected_category == "Work" else (0.12, 0.12, 0.14, 1)
+                on_release: root.select_category("Work")
+            Button:
+                text: "Other"
+                background_color: (0.15, 0.3, 0.2, 1) if root.selected_category == "Other" else (0.12, 0.12, 0.14, 1)
+                on_release: root.select_category("Other")
+
+        Label:
+            text: "Selected: [color=00E5FF]" + root.selected_category + "[/color]"
+            markup: True
+            size_hint_y: None
+            height: '30dp'
+
+        Widget: # Spacer
+            size_hint_y: 0.1
+
+        BoxLayout:
+            spacing: 15
+            size_hint_y: None
+            height: '55dp'
+            Button:
+                text: "SAVE"
+                background_color: (0, 0.9, 1, 1)
+                on_release: root.save_habit(habit_input.text)
+            Button:
+                text: "CANCEL"
+                background_color: (0.12, 0.12, 0.14, 1)
+                on_release: 
+                    root.manager.current = 'dashboard'
+                    habit_input.text = ""
+
+<StatsScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: [20, 30]
+        spacing: 15
+        canvas.before:
+            Color: 
+                rgba: (0.03, 0.03, 0.04, 1)
+            Rectangle: 
+                pos: self.pos
+                size: self.size
+
+        Label:
+            text: "Analytics"
+            font_size: '32sp'
+            bold: True
+            size_hint_y: 0.1
+        
+        ScrollView:
+            BoxLayout:
+                id: graph_area
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 25
+                padding: [0, 10]
+
+        Button:
+            text: "CLOSE"
+            size_hint_y: None
+            height: '55dp'
+            background_color: (0.12, 0.12, 0.14, 1)
+            on_release: root.manager.current = 'dashboard'
+
+<EditPopup>:
+    title: 'Edit Habit'
+    size_hint: 0.8, 0.5
+    auto_dismiss: False
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 20
+        spacing: 15
+        TextInput:
+            id: edit_name
+            text: root.habit_name
+            multiline: False
+            size_hint_y: None
+            height: '50dp'
+        
+        BoxLayout:
+            spacing: 10
+            size_hint_y: None
+            height: '45dp'
+            Button:
+                text: "Health"
+                on_release: root.temp_category = "Health"
+            Button:
+                text: "Work"
+                on_release: root.temp_category = "Work"
+            Button:
+                text: "Other"
+                on_release: root.temp_category = "Other"
+        
+        Label:
+            text: "New Category: " + root.temp_category
+            color: (0, 0.9, 1, 1)
+
+        BoxLayout:
+            spacing: 10
+            Button:
+                text: "CANCEL"
+                on_release: root.dismiss()
+            Button:
+                text: "UPDATE"
+                background_color: (0, 0.9, 0.4, 1)
+                on_release: root.save_edit(edit_name.text)
