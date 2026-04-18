@@ -56,7 +56,6 @@ class SignupScreen(Screen):
         if not all([fullname, email, username, password]):
             self.ids.user_input.hint_text = "All fields required!"
             return
-        # Updated to pass email instead of mobile
         if db.register_user(fullname, email, username, password):
             self.manager.current = 'login'
         else:
@@ -64,8 +63,14 @@ class SignupScreen(Screen):
             self.ids.user_input.hint_text = "Email/Username Taken!"
 
 class DashboardScreen(Screen):
+    active_category = StringProperty("All")
+
     def on_enter(self):
         Clock.schedule_once(lambda dt: self.refresh_habits())
+
+    def filter_by_category(self, cat):
+        self.active_category = cat
+        self.refresh_habits(self.ids.search_input.text)
 
     def refresh_habits(self, query=""):
         container = self.ids.get('habit_container')
@@ -80,53 +85,54 @@ class DashboardScreen(Screen):
 
         for habit in sorted_habits:
             h_id, name, category = habit[0], habit[2], habit[3]
-            if query and query.lower() not in name.lower() and query.lower() not in category.lower():
-                continue
+            matches_search = query.lower() in name.lower() or query.lower() in category.lower()
+            matches_cat_filter = (self.active_category == "All") or (category == self.active_category)
 
-            logs = db.get_logs_for_habit(h_id)
-            streak = calculate_streak(logs)
-            is_done = today_str in logs
+            if matches_search and matches_cat_filter:
+                logs = db.get_logs_for_habit(h_id)
+                streak = calculate_streak(logs)
+                is_done = today_str in logs
 
-            card_wrapper = RelativeLayout(size_hint_y=None, height='110dp')
-            card_content = BoxLayout(padding=15, spacing=15)
-            bg_color = (0.05, 0.35, 0.2, 1) if is_done else (0.12, 0.12, 0.14, 1)
-            
-            with card_content.canvas.before:
-                Color(*bg_color)
-                card_content.bg_rect = RoundedRectangle(pos=card_content.pos, size=card_content.size, radius=[15,])
-            
-            card_content.bind(pos=self.update_rect, size=self.update_rect)
-            card_content.is_done = is_done 
+                card_wrapper = RelativeLayout(size_hint_y=None, height='110dp')
+                card_content = BoxLayout(padding=15, spacing=15)
+                bg_color = (0.05, 0.35, 0.2, 1) if is_done else (0.12, 0.12, 0.14, 1)
+                
+                with card_content.canvas.before:
+                    Color(*bg_color)
+                    card_content.bg_rect = RoundedRectangle(pos=card_content.pos, size=card_content.size, radius=[15,])
+                
+                card_content.bind(pos=self.update_rect, size=self.update_rect)
+                card_content.is_done = is_done 
 
-            info_layout = BoxLayout(orientation='vertical', size_hint_x=0.6)
-            lbl_name = Label(text=f"[b]{name.upper()}[/b]", markup=True, halign='left', font_size='18sp')
-            lbl_meta = Label(text=f"[color=888888]{category}[/color]  •  [color=00E5FF]{streak} Day Streak[/color]",
-                             markup=True, halign='left', font_size='13sp')
-            
-            info_layout.bind(size=lambda instance, value: [setattr(child, 'text_size', (instance.width, None)) for child in instance.children])
-            info_layout.add_widget(lbl_name)
-            info_layout.add_widget(lbl_meta)
-            card_content.add_widget(info_layout)
+                info_layout = BoxLayout(orientation='vertical', size_hint_x=0.6)
+                lbl_name = Label(text=f"[b]{name.upper()}[/b]", markup=True, halign='left', font_size='18sp')
+                lbl_meta = Label(text=f"[color=888888]{category}[/color]  •  [color=00E5FF]{streak} Day Streak[/color]",
+                                 markup=True, halign='left', font_size='13sp')
+                
+                info_layout.bind(size=lambda instance, value: [setattr(child, 'text_size', (instance.width, None)) for child in instance.children])
+                info_layout.add_widget(lbl_name)
+                info_layout.add_widget(lbl_meta)
+                card_content.add_widget(info_layout)
 
-            actions = BoxLayout(spacing=10, size_hint_x=0.4)
-            if not is_done:
-                btn_done = Button(text="DONE", background_color=(0, 0.9, 0.4, 1), background_normal='')
-                btn_done.bind(on_release=lambda x, id=h_id: self.mark_done(id))
-                actions.add_widget(btn_done)
-            else:
-                actions.add_widget(Label(text="[color=00E5FF][b]COMPLETED[/b][/color]", markup=True, font_size='11sp'))
+                actions = BoxLayout(spacing=10, size_hint_x=0.4)
+                if not is_done:
+                    btn_done = Button(text="DONE", background_color=(0, 0.9, 0.4, 1), background_normal='')
+                    btn_done.bind(on_release=lambda x, id=h_id: self.mark_done(id))
+                    actions.add_widget(btn_done)
+                else:
+                    actions.add_widget(Label(text="[color=00E5FF][b]COMPLETED[/b][/color]", markup=True, font_size='11sp'))
 
-            btn_del = Button(text="X", size_hint_x=0.4, background_color=(1, 0.3, 0.3, 0.2), background_normal='')
-            btn_del.bind(on_release=lambda x, id=h_id: self.confirm_delete(id))
-            actions.add_widget(btn_del)
-            card_content.add_widget(actions)
+                btn_del = Button(text="X", size_hint_x=0.4, background_color=(1, 0.3, 0.3, 0.2), background_normal='')
+                btn_del.bind(on_release=lambda x, id=h_id: self.confirm_delete(id))
+                actions.add_widget(btn_del)
+                card_content.add_widget(actions)
 
-            edit_overlay = Button(size_hint=(0.6, 1), pos_hint={'x': 0, 'y': 0}, background_normal='', background_color=(0, 0, 0, 0))
-            edit_overlay.bind(on_release=lambda x, id=h_id, n=name, c=category: self.open_edit(id, n, c))
+                edit_overlay = Button(size_hint=(0.6, 1), pos_hint={'x': 0, 'y': 0}, background_normal='', background_color=(0, 0, 0, 0))
+                edit_overlay.bind(on_release=lambda x, id=h_id, n=name, c=category: self.open_edit(id, n, c))
 
-            card_wrapper.add_widget(card_content)
-            card_wrapper.add_widget(edit_overlay)
-            container.add_widget(card_wrapper)
+                card_wrapper.add_widget(card_content)
+                card_wrapper.add_widget(edit_overlay)
+                container.add_widget(card_wrapper)
 
     def open_edit(self, h_id, name, cat):
         popup = EditPopup(h_id, name, cat, lambda: self.refresh_habits(self.ids.search_input.text))
@@ -159,13 +165,12 @@ class ProfileScreen(Screen):
         data = db.get_user_details(user_id)
         if data:
             self.ids.p_name.text = data[0] or ""
-            self.ids.p_email.text = data[1] or "" # Updated to email
+            self.ids.p_email.text = data[1] or ""
             self.ids.p_user.text = data[2] or ""
 
     def toggle_edit(self):
         if self.is_editing:
             user_id = App.get_running_app().user_id
-            # Passes email to the update method
             if db.update_full_profile(user_id, self.ids.p_name.text, 
                                      self.ids.p_email.text, self.ids.p_user.text):
                 self.is_editing = False
@@ -188,30 +193,84 @@ class AddHabitScreen(Screen):
             self.ids.habit_input.text = ""
 
 class StatsScreen(Screen):
-    def on_enter(self): self.render_stats()
+    current_mode = StringProperty("Daily")
+
+    def on_enter(self):
+        self.render_stats()
+
+    def set_mode(self, mode):
+        self.current_mode = mode
+        self.render_stats()
 
     def render_stats(self):
         area = self.ids.get('graph_area')
         if not area: return
         area.clear_widgets()
+        
         user_id = App.get_running_app().user_id
         habits = db.get_all_habits(user_id)
+        
         if not habits:
-            area.add_widget(Label(text="No activity data found yet."))
+            area.add_widget(Label(text="No activity found.", color=(0.5, 0.5, 0.5, 1)))
             return
 
         for habit in habits:
-            h_id, name = habit[0], habit[2]
-            area.add_widget(Label(text=f"[b]{name}[/b]", markup=True, size_hint_y=None, height='40dp'))
+            h_id, name, created_at_str = habit[0], habit[2], habit[4]
             logs = db.get_logs_for_habit(h_id)
-            row = BoxLayout(size_hint_y=None, height='50dp', spacing=8)
-            for i in range(6, -1, -1):
-                day_obj = (date.today() - timedelta(days=i))
-                is_done = day_obj.isoformat() in logs
-                color = (0, 0.9, 0.4, 1) if is_done else (0.2, 0.2, 0.2, 1)
-                day_btn = Button(text=day_obj.strftime("%a\n%d"), background_color=color, background_normal='', font_size='11sp')
-                row.add_widget(day_btn)
-            area.add_widget(row)
+            
+            # Header for each habit
+            area.add_widget(Label(text=f"[b]{name.upper()}[/b]", markup=True, size_hint_y=None, height='30dp'))
+            
+            if self.current_mode == "Daily":
+                row = BoxLayout(size_hint_y=None, height='50dp', spacing=5)
+                for i in range(6, -1, -1):
+                    day_obj = (date.today() - timedelta(days=i))
+                    is_done = day_obj.isoformat() in logs
+                    color = (0, 0.9, 0.4, 1) if is_done else (0.2, 0.2, 0.2, 1)
+                    row.add_widget(Button(text=day_obj.strftime("%a"), background_color=color, font_size='10sp'))
+                area.add_widget(row)
+
+            else:
+                # Calculate percentages for non-daily modes
+                if self.current_mode == "Monthly":
+                    days_range, label = 30, "Last 30 Days"
+                elif self.current_mode == "Yearly":
+                    days_range, label = 365, "Last Year"
+                else: # All Time
+                    created_date = date.fromisoformat(created_at_str)
+                    days_range = (date.today() - created_date).days + 1
+                    label = "Total Performance"
+
+                period_dates = [(date.today() - timedelta(days=i)).isoformat() for i in range(days_range)]
+                done_count = len([d for d in logs if d in period_dates])
+                percentage = (done_count / days_range) if days_range > 0 else 0
+                
+                # Progress Bar Widget
+                progress_container = BoxLayout(orientation='vertical', size_hint_y=None, height='45dp', spacing=2)
+                
+                # Dynamic drawing using a Canvas-backed Label or Widget
+                bar_bg = BoxLayout(size_hint_y=None, height='15dp')
+                with bar_bg.canvas.before:
+                    Color(0.15, 0.15, 0.17, 1)
+                    RoundedRectangle(pos=bar_bg.pos, size=bar_bg.size, radius=[5,])
+                    Color(0, 0.9, 1, 1) # Neon Cyan
+                    RoundedRectangle(pos=bar_bg.pos, size=(bar_bg.width * percentage, bar_bg.height), radius=[5,])
+                
+                # Bind position/size for the canvas
+                bar_bg.bind(pos=lambda ins, pos: self._update_bar(ins, percentage), 
+                            size=lambda ins, size: self._update_bar(ins, percentage))
+
+                progress_container.add_widget(bar_bg)
+                progress_container.add_widget(Label(text=f"{label}: {int(percentage*100)}% ({done_count} days)", font_size='11sp', color=(0.7,0.7,0.7,1)))
+                area.add_widget(progress_container)
+
+    def _update_bar(self, instance, percentage):
+        instance.canvas.before.clear()
+        with instance.canvas.before:
+            Color(0.15, 0.15, 0.17, 1)
+            RoundedRectangle(pos=instance.pos, size=instance.size, radius=[5,])
+            Color(0, 0.9, 1, 1)
+            RoundedRectangle(pos=instance.pos, size=(instance.width * percentage, instance.height), radius=[5,])
 
 class HabitManager(ScreenManager):
     pass

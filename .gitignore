@@ -1,0 +1,51 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Conda ---
+.conda/
+conda-meta/
+/envs/
+
+# --- SQLite Database (Crucial for HabitPro) ---
+# We ignore the local DB so you don't overwrite your peer's data or leak your own
+*.db
+*.sqlite3
+
+# --- Kivy Specific ---
+# Kivy log files
+.kivy/logs/
+*.log
+
+# --- IDEs & Editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# --- Android / Buildozer (If you start compiling) ---
+.buildozer/
+bin/
+*.apk
+*.aab

@@ -138,6 +138,7 @@
                 pos: self.pos
                 size: self.size
 
+        # Header
         BoxLayout:
             size_hint_y: None
             height: '80dp'
@@ -164,15 +165,66 @@
                 background_color: (0, 0.9, 1, 0.2) 
                 on_release: root.manager.current = 'profile'
 
+        # Search Bar
         BoxLayout:
             size_hint_y: None
-            height: '70dp'
-            padding: [15, 10]
+            height: '65dp'
+            padding: [15, 8]
             TextInput:
                 id: search_input
-                hint_text: "Search habits..."
+                hint_text: "Search habits or categories..."
                 on_text: root.refresh_habits(self.text)
 
+        # Horizontal Category Filter
+        ScrollView:
+            size_hint_y: None
+            height: '50dp'
+            do_scroll_y: False
+            do_scroll_x: True
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_x: None
+                width: self.minimum_width
+                padding: [15, 5]
+                spacing: 10
+                Button:
+                    text: "All"
+                    size_hint_x: None
+                    width: '60dp'
+                    background_color: (0, 0.9, 1, 1) if root.active_category == "All" else (0.15, 0.15, 0.18, 1)
+                    on_release: root.filter_by_category("All")
+                Button:
+                    text: "Health"
+                    size_hint_x: None
+                    width: '80dp'
+                    background_color: (0, 0.9, 1, 1) if root.active_category == "Health" else (0.15, 0.15, 0.18, 1)
+                    on_release: root.filter_by_category("Health")
+                Button:
+                    text: "Study"
+                    size_hint_x: None
+                    width: '80dp'
+                    background_color: (0, 0.9, 1, 1) if root.active_category == "Study" else (0.15, 0.15, 0.18, 1)
+                    on_release: root.filter_by_category("Study")
+                Button:
+                    text: "Work"
+                    size_hint_x: None
+                    width: '80dp'
+                    background_color: (0, 0.9, 1, 1) if root.active_category == "Work" else (0.15, 0.15, 0.18, 1)
+                    on_release: root.filter_by_category("Work")
+                Button:
+                    text: "Mindfulness"
+                    size_hint_x: None
+                    width: '110dp'
+                    background_color: (0, 0.9, 1, 1) if root.active_category == "Mindfulness" else (0.15, 0.15, 0.18, 1)
+                    on_release: root.filter_by_category("Mindfulness")
+                Button:
+                    text: "Other"
+                    size_hint_x: None
+                    width: '80dp'
+                    background_color: (0, 0.9, 1, 1) if root.active_category == "Other" else (0.15, 0.15, 0.18, 1)
+                    on_release: root.filter_by_category("Other")
+
+        # Habit List Container
         ScrollView:
             do_scroll_x: False
             BoxLayout:
@@ -183,6 +235,7 @@
                 padding: [15, 10]
                 spacing: 15
 
+        # Footer
         BoxLayout:
             size_hint_y: None
             height: '90dp'
@@ -202,6 +255,67 @@
                 text: "STATS"
                 background_color: (0.15, 0.15, 0.18, 1)
                 on_release: root.manager.current = 'stats'
+
+<StatsScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: [20, 20]
+        spacing: 15
+        canvas.before:
+            Color: 
+                rgba: (0.03, 0.03, 0.04, 1)
+            Rectangle: 
+                pos: self.pos
+                size: self.size
+
+        Label:
+            text: "Analytics"
+            font_size: '28sp'
+            bold: True
+            size_hint_y: None
+            height: '40dp'
+
+        # MODE SELECTOR (Daily, Monthly, Yearly, All Time)
+        BoxLayout:
+            size_hint_y: None
+            height: '45dp'
+            spacing: 5
+            Button:
+                text: "Daily"
+                font_size: '12sp'
+                background_color: (0, 0.9, 1, 1) if root.current_mode == "Daily" else (0.12, 0.12, 0.14, 1)
+                on_release: root.set_mode("Daily")
+            Button:
+                text: "Monthly"
+                font_size: '12sp'
+                background_color: (0, 0.9, 1, 1) if root.current_mode == "Monthly" else (0.12, 0.12, 0.14, 1)
+                on_release: root.set_mode("Monthly")
+            Button:
+                text: "Yearly"
+                font_size: '12sp'
+                background_color: (0, 0.9, 1, 1) if root.current_mode == "Yearly" else (0.12, 0.12, 0.14, 1)
+                on_release: root.set_mode("Yearly")
+            Button:
+                text: "All Time"
+                font_size: '12sp'
+                background_color: (0, 0.9, 1, 1) if root.current_mode == "All Time" else (0.12, 0.12, 0.14, 1)
+                on_release: root.set_mode("All Time")
+
+        ScrollView:
+            BoxLayout:
+                id: graph_area
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 30
+                padding: [0, 10]
+
+        Button:
+            text: "BACK TO DASHBOARD"
+            size_hint_y: None
+            height: '55dp'
+            background_color: (0.15, 0.15, 0.18, 1)
+            on_release: root.manager.current = 'dashboard'
 
 <ProfileScreen>:
     BoxLayout:
@@ -225,7 +339,6 @@
         BoxLayout:
             orientation: 'vertical'
             spacing: 12
-            
             TextInput:
                 id: p_name
                 hint_text: "Full Name"
@@ -247,7 +360,6 @@
                 text: "EDIT" if not root.is_editing else "SAVE"
                 background_color: (0, 0.9, 0.4, 1) if root.is_editing else (0.12, 0.12, 0.14, 1)
                 on_release: root.toggle_edit()
-            
             Button:
                 text: "LOGOUT"
                 background_color: (1, 0.3, 0.3, 0.3)
@@ -290,21 +402,31 @@
             size_hint_y: None
             height: '30dp'
 
-        BoxLayout:
-            size_hint_y: None
-            height: '50dp'
+        GridLayout:
+            cols: 3
             spacing: 10
+            size_hint_y: None
+            height: '110dp'
             Button:
                 text: "Health"
-                background_color: (0.15, 0.3, 0.2, 1) if root.selected_category == "Health" else (0.12, 0.12, 0.14, 1)
+                background_color: (0, 0.9, 1, 0.3) if root.selected_category == "Health" else (0.12, 0.12, 0.14, 1)
                 on_release: root.select_category("Health")
             Button:
+                text: "Study"
+                background_color: (0, 0.9, 1, 0.3) if root.selected_category == "Study" else (0.12, 0.12, 0.14, 1)
+                on_release: root.select_category("Study")
+            Button:
                 text: "Work"
-                background_color: (0.15, 0.3, 0.2, 1) if root.selected_category == "Work" else (0.12, 0.12, 0.14, 1)
+                background_color: (0, 0.9, 1, 0.3) if root.selected_category == "Work" else (0.12, 0.12, 0.14, 1)
                 on_release: root.select_category("Work")
             Button:
+                text: "Mindfulness"
+                font_size: '12sp'
+                background_color: (0, 0.9, 1, 0.3) if root.selected_category == "Mindfulness" else (0.12, 0.12, 0.14, 1)
+                on_release: root.select_category("Mindfulness")
+            Button:
                 text: "Other"
-                background_color: (0.15, 0.3, 0.2, 1) if root.selected_category == "Other" else (0.12, 0.12, 0.14, 1)
+                background_color: (0, 0.9, 1, 0.3) if root.selected_category == "Other" else (0.12, 0.12, 0.14, 1)
                 on_release: root.select_category("Other")
 
         Label:
@@ -312,9 +434,6 @@
             markup: True
             size_hint_y: None
             height: '30dp'
-
-        Widget: # Spacer
-            size_hint_y: 0.1
 
         BoxLayout:
             spacing: 15
@@ -331,43 +450,9 @@
                     root.manager.current = 'dashboard'
                     habit_input.text = ""
 
-<StatsScreen>:
-    BoxLayout:
-        orientation: 'vertical'
-        padding: [20, 30]
-        spacing: 15
-        canvas.before:
-            Color: 
-                rgba: (0.03, 0.03, 0.04, 1)
-            Rectangle: 
-                pos: self.pos
-                size: self.size
-
-        Label:
-            text: "Analytics"
-            font_size: '32sp'
-            bold: True
-            size_hint_y: 0.1
-        
-        ScrollView:
-            BoxLayout:
-                id: graph_area
-                orientation: 'vertical'
-                size_hint_y: None
-                height: self.minimum_height
-                spacing: 25
-                padding: [0, 10]
-
-        Button:
-            text: "CLOSE"
-            size_hint_y: None
-            height: '55dp'
-            background_color: (0.12, 0.12, 0.14, 1)
-            on_release: root.manager.current = 'dashboard'
-
 <EditPopup>:
     title: 'Edit Habit'
-    size_hint: 0.8, 0.5
+    size_hint: 0.8, 0.65
     auto_dismiss: False
     BoxLayout:
         orientation: 'vertical'
@@ -380,26 +465,36 @@
             size_hint_y: None
             height: '50dp'
         
-        BoxLayout:
-            spacing: 10
+        GridLayout:
+            cols: 3
+            spacing: 8
             size_hint_y: None
-            height: '45dp'
+            height: '100dp'
             Button:
                 text: "Health"
                 on_release: root.temp_category = "Health"
             Button:
+                text: "Study"
+                on_release: root.temp_category = "Study"
+            Button:
                 text: "Work"
                 on_release: root.temp_category = "Work"
+            Button:
+                text: "Mindfulness"
+                font_size: '11sp'
+                on_release: root.temp_category = "Mindfulness"
             Button:
                 text: "Other"
                 on_release: root.temp_category = "Other"
         
         Label:
-            text: "New Category: " + root.temp_category
-            color: (0, 0.9, 1, 1)
+            text: "Category: [color=00E5FF]" + root.temp_category + "[/color]"
+            markup: True
 
         BoxLayout:
             spacing: 10
+            size_hint_y: None
+            height: '50dp'
             Button:
                 text: "CANCEL"
                 on_release: root.dismiss()
